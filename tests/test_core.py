@@ -94,6 +94,23 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(result['status'],'unavailable')
         self.assertEqual(result['categories'],[])
 
+    def test_storage_falls_back_to_filesystem_when_diskusage_api_fails(self):
+        transport=Mock();account=SimpleNamespace(home=Path('/home/demo'),username='demo',uid=1000)
+        api=core.UAPI(account,transport)
+        transport.call.side_effect=core.CleanupError('Account is suspended')
+        with patch.object(core,'measure_tree_usage',side_effect=lambda account,relative,timeout=8:{
+            'mail':400,'public_html':900,'public_ftp':100,'logs':50,'backups':200
+        }.get(relative,0)):
+            result=core.get_storage(api)
+        self.assertEqual(result['status'],'ok')
+        self.assertEqual(result['source'],'filesystem/du')
+        sizes={item['key']:item['bytes'] for item in result['categories']}
+        self.assertEqual(sizes['mail'],400)
+        self.assertEqual(sizes['web'],1000)
+        self.assertEqual(sizes['backups'],200)
+        self.assertEqual(sizes['logs'],50)
+        self.assertEqual(sizes['databases'],0)
+
     @unittest.skipUnless(os.name=='posix' and Path('/usr/bin/du').exists(),'Physical block measurement requires Linux du')
     def test_physical_mail_measurement_counts_hardlinks_once_and_does_not_follow_symlinks(self):
         message=self.file('mail/cur/message')

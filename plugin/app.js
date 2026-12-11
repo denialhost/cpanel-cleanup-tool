@@ -1,6 +1,6 @@
-import {categories, formatBytes, formatPercent, percent, totals, candidateRows, storageSegments} from './model.js?v=0.4.10';
-import {setupMailCleanup} from './mail.js?v=0.4.10';
-import {createActivity, renderDetails, resultSummary} from './activity.js?v=0.4.10';
+import {categories, formatBytes, formatPercent, percent, totals, candidateRows, storageSegments} from './model.js?v=0.4.11';
+import {setupMailCleanup} from './mail.js?v=0.4.11';
+import {createActivity, renderDetails, resultSummary} from './activity.js?v=0.4.11';
 const $ = id => document.getElementById(id);
 const demo = document.body.dataset.demo === 'true';
 const state={items:[],selected:new Set(),quota:{},category:'all',page:0,pageSize:9,busy:false,scannedAt:0,storage:{status:'loading'},storageStale:false,scanJob:null,analysisToken:null,scanStop:false};
@@ -75,6 +75,7 @@ function renderStorage(){
   $('storage-note').textContent=state.storage.status==='loading'?'Consultando el uso por categoría…':report.inconsistent?
     'El desglose no coincide con la cuota y no se muestra. La barra conserva el uso y el espacio libre informados por cPanel.':!report.known?
     'El desglose no está disponible por ahora. La barra muestra el uso total informado por cPanel.':
+    state.storage.source==='filesystem/du'?(state.storage.message||'Desglose estimado desde el disco. Las bases de datos pueden aparecer en Otros.'):
     'Uso físico en disco. Web incluye public_html y public_ftp; Otros reúne los archivos sin categoría. Las cifras pueden actualizarse con retraso.';
 }
 async function loadStorage(){

@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.4.11
+
+- Desglose de espacio por colores con fallback ``du`` cuando DiskUsage de cPanel falla (p. ej. cuenta suspendida o caché vacía). Las BBDD sin API pueden aparecer en Otros.
+
 ## 0.4.10
 
 - WHM: al pulsar «Revisar» se abre la cuenta y arranca el análisis automáticamente.

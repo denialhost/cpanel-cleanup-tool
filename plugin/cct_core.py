@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from pathlib import Path, PurePosixPath
 
-VERSION = "0.4.10"
+VERSION = \"0.4.11\"
 DAY = 86400
 MAX_ITEMS = 5000
 MAX_VISITED = 150000
@@ -232,26 +232,74 @@ def list_whm_accounts(api):
     return accounts
 
 
-def measure_mail_usage(account):
-    """Count physical blocks once per inode; never read message contents."""
+def measure_tree_usage(account, relative, timeout=8):
+    """Count physical blocks once per inode under a home-relative directory.
+
+    Missing directories count as zero. Symlinks inside the tree are not followed
+    beyond the directory fd (--one-file-system + open with O_NOFOLLOW).
+    """
+    relative = relative.strip("/")
+    validate_relative(relative + "/.cct-usage")
     try:
-        # The inherited directory descriptor anchors du to this account's mail/.
-        # -H follows only that descriptor argument, never symlinks within mail/.
-        with open_parent(account, "mail/.cct-usage") as (mail_fd, _):
+        # The inherited directory descriptor anchors du to this folder.
+        # -H follows only that descriptor argument, never symlinks within it.
+        with open_parent(account, relative + "/.cct-usage") as (dir_fd, _):
             result = subprocess.run(
                 ["/usr/bin/du", "--summarize", "--block-size=1", "--one-file-system",
-                 "--dereference-args", "--", f"/proc/self/fd/{mail_fd}"],
-                pass_fds=(mail_fd,), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                timeout=8, check=True)
+                 "--dereference-args", "--", f"/proc/self/fd/{dir_fd}"],
+                pass_fds=(dir_fd,), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                timeout=timeout, check=True)
         parts = result.stdout.split(maxsplit=1)
         if not parts or not parts[0].isdigit():
-            raise ValueError("Physical mail usage unavailable")
+            raise ValueError("Physical usage unavailable for " + relative)
         return int(parts[0])
     except FileNotFoundError:
-        # A missing mail directory is empty, but a missing utility is unavailable.
-        if not (account.home / "mail").exists():
+        # A missing directory is empty, but a missing utility is unavailable.
+        if not (account.home / relative).exists():
             return 0
         raise
+
+
+def measure_mail_usage(account):
+    """Count physical blocks once per inode; never read message contents."""
+    return measure_tree_usage(account, "mail")
+
+
+def estimate_storage_from_filesystem(account):
+    """Approximate category usage when DiskUsage API is unavailable.
+
+    Used for suspended accounts or empty/broken DiskUsage cache. Database
+    sizes live outside the home and are reported as 0 here; the UI folds the
+    remaining quota into «Otros».
+    """
+    if account is None:
+        raise CleanupError("No account for filesystem storage estimate")
+    counters = {"mail": 0, "web": 0, "databases": 0, "backups": 0, "logs": 0, "other": 0}
+    measured = False
+    for name, key in (("mail", "mail"), ("public_html", "web"), ("public_ftp", "web"), ("logs", "logs")):
+        try:
+            counters[key] += measure_tree_usage(account, name)
+            measured = True
+        except (OSError, ValueError, subprocess.SubprocessError):
+            # Keep going: a single timed-out tree must not hide the rest.
+            continue
+    for name in sorted(BACKUP_DIRS):
+        try:
+            counters["backups"] += measure_tree_usage(account, name)
+            measured = True
+        except (OSError, ValueError, subprocess.SubprocessError):
+            continue
+    if not measured:
+        raise ValueError("Filesystem storage estimate unavailable")
+    return {
+        "status": "ok",
+        "categories": [{"key": key, "bytes": value} for key, value in counters.items()],
+        "total_bytes": sum(counters.values()),
+        "source": "filesystem/du",
+        "basis": "allocated_bytes",
+        "checked_at": int(time.time()),
+        "message": "Desglose estimado desde el disco (cPanel no entregó DiskUsage). Las bases de datos pueden aparecer en Otros.",
+    }
 
 
 def normalize_storage(data, physical_mail_bytes):
@@ -305,8 +353,11 @@ def get_storage(api):
             raise ValueError("Storage summary unavailable")
         return normalize_storage(rows[0], measure_mail_usage(api.account))
     except (CleanupError, OSError, ValueError, TypeError, KeyError, AttributeError, InvalidOperation, subprocess.SubprocessError):
-        return {"status": "unavailable", "categories": [],
-                "message": "El desglose no está disponible por ahora. Puedes seguir revisando y limpiando tu cuenta."}
+        try:
+            return estimate_storage_from_filesystem(getattr(api, "account", None))
+        except (CleanupError, OSError, ValueError, TypeError, AttributeError, subprocess.SubprocessError):
+            return {"status": "unavailable", "categories": [],
+                    "message": "El desglose no está disponible por ahora. Puedes seguir revisando y limpiando tu cuenta."}
 
 
 def fingerprint(st):
