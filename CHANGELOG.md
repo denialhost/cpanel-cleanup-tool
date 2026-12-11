@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.4.14
+
+- WHM: declara ``theme=jupiter`` en el wrapper para que la cabecera nativa (stats/búsqueda) cargue sus estilos; sin eso caía en legacy.
+
 ## 0.4.13
 
 - WHM: ajusta el estilo del listado para integrarlo mejor con Jupiter (menos cabecera duplicada, tabla neutra, sin filas enteras en rojo).
