@@ -13,7 +13,11 @@ WRAPPER 'master_templates/master.tmpl'
     width: 100%;
     min-height: 78vh;
     border: 0;
-    background: #f5f6f2;
+    background: #fff;
+  }
+  /* Keep WHM content padding from fighting the iframe edges. */
+  .body-content #cct-frame {
+    margin: 0;
   }
 </style>
 <iframe id="cct-frame" title="CCT Limpieza de espacio" src="[% iframe_src %]"></iframe>

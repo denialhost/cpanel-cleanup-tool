@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.4.13
+
+- WHM: ajusta el estilo del listado para integrarlo mejor con Jupiter (menos cabecera duplicada, tabla neutra, sin filas enteras en rojo).
+
 ## 0.4.12
 
 - WHM: detecta nuevas releases en GitHub y permite actualizar desde el panel (instalador verificado con SHA-256, solo root).

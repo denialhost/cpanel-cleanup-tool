@@ -162,11 +162,11 @@ function renderAccountList() {
   for (const row of rows) {
     const tr = node('tr');
     const tone = usageTone(row.usagePct);
-    if (tone === 'critical' || tone === 'high') tr.classList.add(`row-${tone}`);
     const usage = node('td', 'usage-cell');
     if (row.usagePct == null) usage.append(node('span', 'usage-na', '—'));
     else {
       const pct = Math.max(0, Math.min(100, row.usagePct));
+      const inline = node('div', 'usage-inline');
       const meter = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       meter.setAttribute('class', `usage-meter tone-${tone}`);
       meter.setAttribute('viewBox', '0 0 100 8');
@@ -180,7 +180,8 @@ function renderAccountList() {
       fill.setAttribute('width', String(Math.max(2, pct))); fill.setAttribute('height', '8');
       fill.setAttribute('rx', '2'); fill.setAttribute('class', 'usage-meter-fill');
       meter.append(track, fill);
-      usage.append(meter, node('strong', '', formatPercent(pct)));
+      inline.append(meter, node('strong', '', formatPercent(pct)));
+      usage.append(inline);
     }
     tr.append(
       node('td', '', row.user),

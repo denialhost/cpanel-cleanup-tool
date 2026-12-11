@@ -1,16 +1,17 @@
-:root{font-family:"Segoe UI",system-ui,sans-serif;color:#26382f;background:#f5f6f2;--green:#17665d;--muted:#748078;--border:#e3e7df}
-*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
-.topbar{height:72px;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--border);padding:0 4%}
-.brand strong{display:flex;gap:14px;align-items:center;font-size:1.35rem}.brand span{font-size:.875rem;font-weight:450;color:var(--muted);border-left:1px solid var(--border);padding-left:14px}
-.account-chip{display:flex;gap:8px;align-items:center}.status-dot{width:6px;height:6px;border-radius:50%;background:#4e9c70}
-main{max-width:1400px;margin:0 auto;padding:24px 4%}
-.page-heading{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin:12px 0 24px}
-.eyebrow{font-size:.8rem;letter-spacing:1.4px;font-weight:700;color:#697e6d}
-.page-heading h1{font-size:clamp(1.5rem,2vw,2.2rem);margin:8px 0;font-weight:550}
-.page-heading p{margin:0;color:var(--muted)}
+:root{font-family:"Segoe UI",system-ui,sans-serif;color:#2b3631;background:#fff;--green:#17665d;--muted:#6d7a72;--border:#dfe5db;--panel:#fff;--wash:#f7f8f5}
+*{box-sizing:border-box}html,body{margin:0;background:#fff}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
+/* WHM already provides chrome; keep a slim session strip, not a second product hero. */
+.topbar{height:44px;display:flex;align-items:center;justify-content:space-between;background:var(--wash);border-bottom:1px solid var(--border);padding:0 20px}
+.brand strong{display:flex;gap:10px;align-items:center;font-size:0.95rem;font-weight:650}.brand span{font-size:.8rem;font-weight:450;color:var(--muted);border-left:1px solid var(--border);padding-left:10px}
+.account-chip{display:flex;gap:8px;align-items:center;font-size:.82rem;color:var(--muted)}.status-dot{width:6px;height:6px;border-radius:50%;background:#4e9c70}
+main{max-width:none;margin:0;padding:18px 20px 28px}
+.page-heading{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin:0 0 16px}
+.eyebrow{font-size:.72rem;letter-spacing:1.1px;font-weight:700;color:#6a7a6e}
+.page-heading h1{font-size:clamp(1.25rem,1.6vw,1.7rem);margin:6px 0;font-weight:600}
+.page-heading p{margin:0;color:var(--muted);font-size:.92rem;max-width:52rem}
 .heading-actions{display:flex;gap:8px;flex-wrap:wrap}
-.button{display:inline-flex;align-items:center;gap:8px;border-radius:7px;border:1px solid transparent;padding:11px 14px;font-weight:600;font-size:.9rem;background:#fff}
-.button.secondary{border-color:#dbe1d7;color:#405547}.button.primary{background:var(--green);color:#fff}.button.danger{background:#a34837;color:#fff}
+.button{display:inline-flex;align-items:center;gap:8px;border-radius:4px;border:1px solid transparent;padding:8px 12px;font-weight:600;font-size:.85rem;background:#fff}
+.button.secondary{border-color:#cfd8c9;color:#3f4f45;background:#fff}.button.primary{background:var(--green);color:#fff}.button.danger{background:#a34837;color:#fff}
 .text-button{border:0;background:none;color:var(--green);font-weight:550;padding:0;font-size:.8rem}
 .notice,.warnings,.cache-notice,.whm-banner{padding:12px 14px;border-radius:8px;margin:0 0 14px;font-size:.9rem;line-height:1.6}
 .notice{background:#edf5e8;border:1px solid #d7e2cc;color:#537048}.notice.error{background:#fff0e9;border-color:#efd7c9;color:#9f5944}
@@ -26,13 +27,16 @@ main{max-width:1400px;margin:0 auto;padding:24px 4%}
 .category-tabs{display:flex;gap:4px;overflow:auto;border-bottom:1px solid var(--border);padding:0 12px}
 .category-tab{border:0;background:none;padding:12px 10px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
 .category-tab[aria-pressed=true]{color:var(--green);border-color:var(--green);font-weight:650}
-.toolbar{display:flex;gap:8px;padding:14px;flex-wrap:wrap}
-.search{display:flex;align-items:center;gap:8px;border:1px solid #e0e5dc;border-radius:6px;padding:0 10px;flex:1}
-.search input{border:0;width:100%;padding:10px 0;background:none}select{border:1px solid #e0e5dc;border-radius:6px;padding:8px}
+.toolbar{display:flex;gap:8px;padding:12px 14px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--border);border-bottom:0;border-radius:4px 4px 0 0}
+.search{display:flex;align-items:center;gap:8px;border:1px solid #d5ddd0;border-radius:4px;padding:0 10px;flex:1;background:#fff}
+.search input{border:0;width:100%;padding:8px 0;background:none}select{border:1px solid #d5ddd0;border-radius:4px;padding:7px 8px;background:#fff}
 .selection-strip{display:flex;justify-content:space-between;gap:10px;padding:0 14px 10px;font-size:.8rem;color:#8b9587;flex-wrap:wrap}
 .selection-actions{display:flex;gap:12px}
-.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.8rem;table-layout:fixed}
-th,td{padding:12px 10px;border-bottom:1px solid #edf0e9;text-align:left}thead{background:#f7f8f5}.check-cell{width:42px;text-align:center}
+.table-wrap{overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:0 0 4px 4px}
+table{width:100%;border-collapse:collapse;font-size:.82rem;table-layout:fixed;background:#fff}
+th,td{padding:10px 12px;border-bottom:1px solid #eef1ea;text-align:left;vertical-align:middle}thead{background:#f3f5f1}thead th{font-weight:650;color:#4f5d54}.check-cell{width:42px;text-align:center}
+tbody tr:hover{background:#fafbf8}
+tbody tr:last-child td{border-bottom:0}
 .file-name{display:flex;gap:8px;align-items:center;min-width:0}.file-info{min-width:0}.file-info strong,.file-info code{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .file-info code{font:0.75rem Consolas,monospace;color:#929d8c}.size-cell{text-align:right;white-space:nowrap}
 .badge{display:inline-block;padding:3px 6px;border-radius:4px;background:#eaf2e5;color:#5c7c4d}.badge.review{background:#faf3e4;color:#a08044}
@@ -50,18 +54,18 @@ dialog::backdrop{background:#20302075}.confirm-list{max-height:220px;overflow:au
 @keyframes blink{to{opacity:.3}}
 tr.is-selected{background:#f1f8ed}
 .sort-label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.85rem;white-space:nowrap}
-.usage-cell{display:flex;align-items:center;gap:8px;min-width:0}
-.usage-cell strong{font-variant-numeric:tabular-nums;white-space:nowrap}
-.usage-meter{width:72px;height:8px;flex:0 0 auto}
-.usage-meter-track{fill:#e7ece2}
+.usage-cell .usage-inline{display:flex;align-items:center;gap:8px;min-width:0}
+.usage-cell strong{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:650}
+.usage-meter{width:72px;height:8px;flex:0 0 auto;display:block}
+.usage-meter-track{fill:#e4eae0}
 .usage-meter.tone-ok .usage-meter-fill{fill:#5f9a73}
 .usage-meter.tone-warn .usage-meter-fill{fill:#c4a14a}
 .usage-meter.tone-high .usage-meter-fill{fill:#c47a4a}
 .usage-meter.tone-critical .usage-meter-fill{fill:#b35445}
 .usage-na{color:#9aa492}
-tr.row-high{background:#fff8f1}tr.row-critical{background:#fff3ef}
-.site-footer{display:flex;justify-content:center;gap:8px;align-items:center;padding:18px 4% 28px;color:#8a9484;font-size:.8rem;border-top:1px solid var(--border);margin-top:12px}
-.update-banner{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 16px;margin:0 0 14px;border-radius:8px;background:#eef6ff;border:1px solid #d5e4f5;color:#355273}
-.update-banner p{margin:4px 0 0;font-size:.9rem;line-height:1.5}
+/* Avoid painting whole rows; WHM tables stay neutral and meters carry the signal. */
+.site-footer{display:flex;justify-content:center;gap:8px;align-items:center;padding:14px 20px 18px;color:#8a9484;font-size:.78rem;border-top:1px solid var(--border);margin-top:16px;background:var(--wash)}
+.update-banner{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 14px;margin:0 0 14px;border-radius:4px;background:#eef6ff;border:1px solid #d5e4f5;color:#355273}
+.update-banner p{margin:4px 0 0;font-size:.88rem;line-height:1.5}
 .update-banner.busy{opacity:.85}
 @media(max-width:900px){.workspace{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.plan{position:static}}
