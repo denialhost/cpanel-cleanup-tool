@@ -117,6 +117,7 @@ class WhmBackendTests(unittest.TestCase):
         self.assertIn("Content-type: text/html", cgi)
         self.assertIn("embedded", cgi)
         self.assertIn("master_templates/master.tmpl", tmpl)
+        self.assertIn("theme = 'jupiter'", tmpl)
         self.assertIn("iframe_src", tmpl)
 
 

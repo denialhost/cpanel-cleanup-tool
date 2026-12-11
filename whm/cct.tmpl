@@ -2,9 +2,13 @@
   WHM chrome wrapper. The SPA loads in an iframe so our CSS does not fight WHM's.
 -%]
 [%
+# theme must be jupiter/bootstrap; the default "legacy" leaves cp-header unstyled.
 WRAPPER 'master_templates/master.tmpl'
     header = 'CCT Limpieza de espacio',
     breadcrumburl = '/cgi/addon_cct.cgi',
+    app_key = 'cct',
+    theme = 'jupiter',
+    skipheader = 1,
     hide_license_warnings = 1,
 %]
 <style type="text/css">
