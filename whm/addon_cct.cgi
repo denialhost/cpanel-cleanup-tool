@@ -26,7 +26,15 @@ sub decode_cpanel_json {
 
 my $plugin = '/usr/local/cpanel/base/frontend/jupiter/cct';
 my $whm_ui = '/usr/local/cpanel/whostmgr/docroot/cgi/cct';
-my $deadline = time() + 120;
+my $query_early = $ENV{QUERY_STRING} // '';
+my $action_early = 'page';
+if ($query_early =~ /(?:^|&)action=([^&]*)/) {
+    $action_early = $1;
+    $action_early =~ s/\+/ /g;
+    $action_early =~ s/%([0-9A-Fa-f]{2})/chr(hex($1))/eg;
+}
+# Updates download+install from GitHub; allow a longer WHM CGI budget.
+my $deadline = time() + (($action_early eq 'update_apply') ? 300 : 120);
 
 sub fail {
     my ($status, $message) = @_;
@@ -103,7 +111,10 @@ if (($ENV{REQUEST_METHOD} // 'GET') eq 'GET' && $action eq 'asset') {
 
 my $target = $params{user} // '';
 fail('400 Bad Request', 'Indica una cuenta de cPanel válida.')
-  unless $action eq 'accounts' || $target =~ /\A[a-z][a-z0-9_-]{0,31}\z/;
+  unless $action eq 'accounts'
+  || $action eq 'update_check'
+  || $action eq 'update_apply'
+  || $target =~ /\A[a-z][a-z0-9_-]{0,31}\z/;
 
 open my $configuration, '<', "$plugin/python-path" or fail('500 Internal Server Error', 'CCT no está instalado en el tema Jupiter.');
 chomp(my $python = <$configuration> // '');
@@ -195,7 +206,7 @@ print {$writer} $json->encode({ type => 'start', body_b64 => encode_base64($body
 my $response;
 my $ok = eval {
     local $SIG{ALRM} = sub { die "CCT WHM timed out\n" };
-    alarm 120;
+    alarm(($action eq 'update_apply') ? 300 : 120);
     while (my $line = <$reader>) {
         die 'Oversized backend frame' if length($line) > 16 * 1024 * 1024;
         my $frame = $json->decode($line);

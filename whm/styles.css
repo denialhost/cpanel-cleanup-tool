@@ -61,4 +61,7 @@ tr.is-selected{background:#f1f8ed}
 .usage-na{color:#9aa492}
 tr.row-high{background:#fff8f1}tr.row-critical{background:#fff3ef}
 .site-footer{display:flex;justify-content:center;gap:8px;align-items:center;padding:18px 4% 28px;color:#8a9484;font-size:.8rem;border-top:1px solid var(--border);margin-top:12px}
+.update-banner{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 16px;margin:0 0 14px;border-radius:8px;background:#eef6ff;border:1px solid #d5e4f5;color:#355273}
+.update-banner p{margin:4px 0 0;font-size:.9rem;line-height:1.5}
+.update-banner.busy{opacity:.85}
 @media(max-width:900px){.workspace{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.plan{position:static}}

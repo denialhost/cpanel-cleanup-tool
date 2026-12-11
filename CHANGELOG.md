@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.4.12
+
+- WHM: detecta nuevas releases en GitHub y permite actualizar desde el panel (instalador verificado con SHA-256, solo root).
+
 ## 0.4.11
 
 - Desglose de espacio por colores con fallback ``du`` cuando DiskUsage de cPanel falla (p. ej. cuenta suspendida o caché vacía). Las BBDD sin API pueden aparecer en Otros.

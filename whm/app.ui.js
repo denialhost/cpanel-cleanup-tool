@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const state = {
-  accounts: [], filter: '', sort: 'usage', version: '', user: null, items: [], selected: new Set(), quota: {},
+  accounts: [], filter: '', sort: 'usage', version: '', update: null, user: null, items: [], selected: new Set(), quota: {},
   category: 'all', page: 0, pageSize: 9, busy: false, analysisToken: null, scanJob: null, scanStop: false, scannedAt: 0
 };
 const activity = createActivity();
@@ -199,6 +199,54 @@ function renderAccountList() {
   }
 }
 
+function renderUpdateBanner() {
+  const banner = $('update-banner');
+  const info = state.update;
+  if (!info || !info.update_available) {
+    banner.hidden = true;
+    return;
+  }
+  banner.hidden = false;
+  $('update-title').textContent = `CCT v${info.latest} disponible`;
+  $('update-message').textContent = `Tienes v${info.installed}. Puedes actualizar desde WHM con verificación SHA-256.`;
+  $('apply-update').disabled = state.busy;
+}
+
+async function checkForUpdate() {
+  try {
+    state.update = await request('update_check', null, null);
+    renderUpdateBanner();
+  } catch {
+    state.update = null;
+    $('update-banner').hidden = true;
+  }
+}
+
+async function applyUpdate() {
+  if (!state.update?.update_available || state.busy) return;
+  const latest = state.update.latest;
+  if (!window.confirm(`¿Actualizar CCT a v${latest} ahora? El panel puede tardar un minuto.`)) return;
+  state.busy = true;
+  $('update-banner').classList.add('busy');
+  $('apply-update').disabled = true;
+  $('reload-accounts').disabled = true;
+  try {
+    const result = await request('update_apply', {version: latest, confirm: true}, null);
+    setFooterVersion(result.installed || latest);
+    state.update = {update_available: false, installed: result.installed || latest, latest: result.installed || latest};
+    renderUpdateBanner();
+    listMessage(result.message || `CCT actualizado a v${result.installed || latest}. Recarga WHM.`);
+  } catch (err) {
+    listMessage(err.message, true);
+    renderUpdateBanner();
+  } finally {
+    state.busy = false;
+    $('update-banner').classList.remove('busy');
+    $('reload-accounts').disabled = false;
+    renderUpdateBanner();
+  }
+}
+
 async function loadAccounts() {
   if (state.busy) return;
   state.busy = true;
@@ -215,6 +263,7 @@ async function loadAccounts() {
     state.busy = false;
     $('reload-accounts').disabled = false;
   }
+  checkForUpdate();
 }
 
 function openAccount(user) {
@@ -517,6 +566,7 @@ $('account-sort').addEventListener('change', () => {
   state.sort = $('account-sort').value || 'usage';
   renderAccountList();
 });
+$('apply-update').addEventListener('click', applyUpdate);
 $('back-list').addEventListener('click', backToList);
 setFooterVersion('');
 $('scan').addEventListener('click', scan);

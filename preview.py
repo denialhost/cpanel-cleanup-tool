@@ -88,7 +88,7 @@ def fixture():
     storage["other"]=used-sum(storage.values())
     return {"items":items,"mail_items":mail_items,"partial":False,"warnings":[],"scanned_at":now,"visited":8421,
             "storage":{"status":"ok","basis":"allocated_bytes","categories":[{"key":key,"bytes":value} for key,value in storage.items()],"source":"demo"},
-            "account":{"username":"tienda","home":"/home/tienda"},"version":"0.4.11",
+            "account":{"username":"tienda","home":"/home/tienda"},"version":"0.4.12",
             "quota":{"limit_bytes":limit,"used_bytes":used,"free_bytes":limit-used,"source":"demo"}}
 
 
@@ -184,6 +184,18 @@ class Preview(BaseHTTPRequestHandler):
             return self.whm_asset(params.get("file", ""))
         if action == "accounts":
             return self.send({"accounts": WHM_ACCOUNTS, "version": self.snapshot["version"]})
+        if action == "update_check":
+            current = self.snapshot["version"]
+            return self.send({
+                "installed": current,
+                "latest": current,
+                "update_available": False,
+                "prerelease": True,
+                "release_name": f"CCT v{current}",
+                "release_url": "https://github.com/denialhost/cpanel-cleanup-tool/releases",
+                "published_at": "",
+                "checked_at": int(time.time()),
+            })
         if action == "audit_months":
             return self.send({"months": [time.strftime("%Y-%m", time.gmtime())]})
         if action == "audit_read":
@@ -195,6 +207,16 @@ class Preview(BaseHTTPRequestHandler):
 
     def handle_whm_post(self, params, payload):
         action = params.get("action", "")
+        if action == "update_apply":
+            if payload.get("confirm") is not True:
+                return self.send({"error": "Confirma la actualización para continuar."}, 400)
+            return self.send({
+                "ok": True,
+                "installed": self.snapshot["version"],
+                "previous": self.snapshot["version"],
+                "message": "Demostración local: no se realiza una actualización real.",
+                "log_tail": "",
+            })
         if action == "scan_start":
             type(self).analysis = {
                 "token": "demo-" + str(time.time_ns()), "created": time.time(), "phase": "files", "done": False,

@@ -15,6 +15,7 @@ from cct_mail import list_mail_accounts, preview_mail_by_date, delete_mail_by_da
 from cct_live import PipeTransport
 from cct_batch import BatchScan, recheck_selection
 from cct_audit import list_months, read_month
+from cct_update import apply_update, check_for_update
 
 
 def respond(body, status="200 OK", content_type="application/json; charset=utf-8"):
@@ -61,6 +62,23 @@ def main(transport=None, body_bytes=b""):
                 raise CleanupError("Solo WHM root puede listar cuentas.")
             from cct_core import VERSION
             return respond({"accounts": list_whm_accounts(UAPI(None, transport=transport)), "version": VERSION})
+        if action == "update_check" and via == "whm" and os.environ.get("REQUEST_METHOD") == "GET":
+            if not hasattr(os, "geteuid") or os.geteuid() != 0:
+                raise CleanupError("Solo WHM root puede comprobar actualizaciones.")
+            return respond(check_for_update())
+        if action == "update_apply" and via == "whm":
+            if not hasattr(os, "geteuid") or os.geteuid() != 0:
+                raise CleanupError("Solo WHM root puede actualizar CCT.")
+            check_post(os.environ)
+            size = int(os.environ.get("CONTENT_LENGTH") or "0")
+            if not 0 < size <= 1024 * 1024:
+                raise CleanupError("El tamaño de la solicitud no es válido.")
+            if len(body_bytes) != size:
+                raise CleanupError("El cuerpo de la solicitud está incompleto.")
+            payload = json.loads(body_bytes)
+            if not isinstance(payload, dict) or payload.get("confirm") is not True:
+                raise CleanupError("Confirma la actualización para continuar.")
+            return respond(apply_update(payload.get("version")))
         account = Account.resolve()
         if via == "whm":
             drop_to_account(account)

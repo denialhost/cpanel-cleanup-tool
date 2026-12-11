@@ -15,7 +15,7 @@ if [[ -f "$WHM_TARGET/cct.conf" && -x /usr/local/cpanel/bin/unregister_appconfig
 fi
 /usr/local/cpanel/scripts/uninstall_plugin "$TARGET" --theme=jupiter
 # Only named plugin files; never recurse or touch any customer home directory.
-for filename in index.live.pl index.live.cgi cct_core.py cct_mail.py cct_batch.py cct_backend.py cct_live.py cct_audit.py python-path home.html.tt shell.css shell.min.css index.html styles.css app.js model.js mail.js mail-model.js activity.js app.mjs model.mjs mail.mjs mail-model.mjs icon.svg install.json uninstall.json VERSION uninstall.sh; do
+for filename in index.live.pl index.live.cgi cct_core.py cct_mail.py cct_batch.py cct_backend.py cct_live.py cct_audit.py cct_update.py python-path home.html.tt shell.css shell.min.css index.html styles.css app.js model.js mail.js mail-model.js activity.js app.mjs model.mjs mail.mjs mail-model.mjs icon.svg install.json uninstall.json VERSION uninstall.sh; do
     rm -f -- "$TARGET/$filename"
 done
 rmdir -- "$TARGET" 2>/dev/null || true
