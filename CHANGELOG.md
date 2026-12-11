@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.4.15
+
+- WHM: el chequeo de actualizaciones usa el listado de releases (incluye prereleases); ``/releases/latest`` devolvía 404 si solo había prereleases.
+
 ## 0.4.14
 
 - WHM: declara ``theme=jupiter`` en el wrapper para que la cabecera nativa (stats/búsqueda) cargue sus estilos; sin eso caía en legacy.

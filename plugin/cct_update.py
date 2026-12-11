@@ -16,7 +16,8 @@ from pathlib import Path
 from cct_core import CleanupError, VERSION
 
 GITHUB_REPO = "denialhost/cpanel-cleanup-tool"
-GITHUB_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
+# /releases/latest ignores prereleases; CCT historically published those, so list instead.
+GITHUB_RELEASES = f"https://api.github.com/repos/{GITHUB_REPO}/releases?per_page=30"
 RELEASE_BASE = f"https://github.com/{GITHUB_REPO}/releases/download"
 USER_AGENT = f"CCT-WHM/{VERSION} (+https://github.com/{GITHUB_REPO})"
 VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
@@ -54,19 +55,22 @@ def _http_get(url, accept="application/json"):
         raise CleanupError("No se pudo contactar GitHub para comprobar actualizaciones.") from exc
 
 
-def fetch_latest_release():
-    payload = json.loads(_http_get(GITHUB_API).decode("utf-8"))
+def _release_from_payload(payload):
     if not isinstance(payload, dict):
-        raise CleanupError("Respuesta de GitHub inválida.")
+        return None
+    if payload.get("draft"):
+        return None
     tag = str(payload.get("tag_name") or "").strip()
     latest = tag.lstrip("v")
-    parse_version(latest)
+    try:
+        parse_version(latest)
+    except CleanupError:
+        return None
     assets = payload.get("assets") if isinstance(payload.get("assets"), list) else []
     names = {str(item.get("name")) for item in assets if isinstance(item, dict)}
     required = {f"cct-{latest}.tar.gz", "SHA256SUMS", "install-cct.sh", "VERSION"}
-    missing = sorted(required - names)
-    if missing:
-        raise CleanupError("La release de GitHub no incluye todos los archivos necesarios: " + ", ".join(missing))
+    if required - names:
+        return None
     return {
         "latest": latest,
         "tag": tag if tag.startswith("v") else f"v{latest}",
@@ -75,6 +79,23 @@ def fetch_latest_release():
         "published_at": str(payload.get("published_at") or ""),
         "prerelease": bool(payload.get("prerelease")),
     }
+
+
+def fetch_latest_release():
+    """Pick the newest usable GitHub release, including prereleases."""
+    payload = json.loads(_http_get(GITHUB_RELEASES).decode("utf-8"))
+    if not isinstance(payload, list):
+        raise CleanupError("Respuesta de GitHub inválida.")
+    chosen = None
+    for item in payload:
+        release = _release_from_payload(item)
+        if release is None:
+            continue
+        if chosen is None or version_newer(release["latest"], chosen["latest"]):
+            chosen = release
+    if chosen is None:
+        raise CleanupError("No hay una release usable de CCT en GitHub.")
+    return chosen
 
 
 def check_for_update(current=None):

@@ -2,10 +2,10 @@
 # Installer for the public, versioned GitHub release. Also used for updates.
 set -euo pipefail
 
-VERSION="${1:-${CCT_VERSION:-0.4.14}}"
+VERSION="${1:-${CCT_VERSION:-0.4.15}}"
 VERSION="${VERSION#v}"
 if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || $# -gt 1 ]]; then
-    echo 'Uso: bash install-cct.sh [0.4.14]' >&2
+    echo 'Uso: bash install-cct.sh [0.4.15]' >&2
     exit 1
 fi
 if [[ "$(id -u)" != 0 ]]; then
